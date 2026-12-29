@@ -4,10 +4,23 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, CheckCircle2, RefreshCw, ShieldCheck, X } from "lucide-react";
 
 type Props = { targetName: string; targetHex: string };
-const HUE_RANGES: Record<string, [number, number][]> = {
-  GREEN: [[75, 165]], RED: [[0, 18], [342, 360]], BLUE: [[190, 255]],
-  YELLOW: [[38, 72]], PURPLE: [[255, 315]],
-};
+function hexToHue(hex: string) {
+  const value = hex.replace("#", "");
+  const r = parseInt(value.slice(0, 2), 16) / 255;
+  const g = parseInt(value.slice(2, 4), 16) / 255;
+  const b = parseInt(value.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  if (!d) return 0;
+  let hue = 0;
+  if (max === r) hue = 60 * (((g - b) / d) % 6);
+  else if (max === g) hue = 60 * ((b - r) / d + 2);
+  else hue = 60 * ((r - g) / d + 4);
+  return (hue + 360) % 360;
+}
+function hueDistance(a: number, b: number) {
+  const delta = Math.abs(a - b);
+  return Math.min(delta, 360 - delta);
+}
 function rgbToHsv(r: number, g: number, b: number) {
   r /= 255; g /= 255; b /= 255;
   const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
@@ -90,7 +103,7 @@ export default function ColorCamera({ targetName, targetHex }: Props) {
     const video = videoRef.current, canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d", { willReadFrequently: true });
     if (!video || !canvas || !ctx) return;
-    const ranges = HUE_RANGES[targetName] ?? [];
+    const targetHue = hexToHue(targetHex);
     const scan = (now: number) => {
       if (video.readyState >= 2 && video.videoWidth > 0) {
         const w = 120, h = 120;
@@ -100,9 +113,9 @@ export default function ColorCamera({ targetName, targetHex }: Props) {
         let eligible = 0, matched = 0;
         for (let i = 0; i < pixels.length; i += 16) {
           const hsv = rgbToHsv(pixels[i], pixels[i + 1], pixels[i + 2]);
-          if (hsv.s < 0.22 || hsv.v < 0.12 || hsv.v > 0.98) continue;
+          if (hsv.s < 0.24 || hsv.v < 0.10 || hsv.v > 0.99) continue;
           eligible++;
-          if (ranges.some(([min, max]) => hsv.h >= min && hsv.h <= max)) matched++;
+          if (hueDistance(hsv.h, targetHue) <= 27) matched++;
         }
         const ratio = eligible ? matched / eligible : 0;
         const updateUi = now - lastUiUpdateRef.current >= 160;
@@ -123,7 +136,7 @@ export default function ColorCamera({ targetName, targetHex }: Props) {
     };
     frameRef.current = requestAnimationFrame(scan);
     return () => { if (frameRef.current !== null) cancelAnimationFrame(frameRef.current); };
-  }, [cameraOpen, targetName, capture]);
+  }, [cameraOpen, targetName, targetHex, capture]);
 
   useEffect(() => () => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
