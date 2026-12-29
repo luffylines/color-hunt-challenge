@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import {
-  ArrowRight, Camera, Check, ChevronLeft, Clock3, Crown, Gamepad2,
-  Hash, LockKeyhole, Plus, ScanEye, Sparkles, Target, Trophy, Users, X,
+  ArrowRight, Camera, ChevronLeft, Clock3, Hash, Plus, ScanEye,
+  Sparkles, Target, Trophy, Users, X,
 } from "lucide-react";
 
 type ModalMode = "create" | "join" | null;
