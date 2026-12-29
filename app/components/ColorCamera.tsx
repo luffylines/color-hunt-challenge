@@ -26,6 +26,7 @@ export default function ColorCamera({ targetName, targetHex }: Props) {
   const frameRef = useRef<number | null>(null);
   const stableSinceRef = useRef<number | null>(null);
   const capturedRef = useRef(false);
+  const lastUiUpdateRef = useRef(0);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [error, setError] = useState("");
   const [match, setMatch] = useState(0);
@@ -104,14 +105,17 @@ export default function ColorCamera({ targetName, targetHex }: Props) {
           if (ranges.some(([min, max]) => hsv.h >= min && hsv.h <= max)) matched++;
         }
         const ratio = eligible ? matched / eligible : 0;
-        setMatch(ratio);
+        if (now - lastUiUpdateRef.current >= 160) {
+          lastUiUpdateRef.current = now;
+          setMatch(ratio);
+        }
         if (ratio >= 0.62 && eligible > 80) {
           if (stableSinceRef.current === null) stableSinceRef.current = now;
-          setStatus("Great match — hold steady...");
+          if (now - lastUiUpdateRef.current < 180) setStatus("Great match — hold steady...");
           if (now - stableSinceRef.current >= 1100) { capture(); return; }
         } else {
           stableSinceRef.current = null;
-          setStatus(ratio > 0.25 ? "Almost there. Center the object and hold steady." : "Searching for the target color...");
+          if (now - lastUiUpdateRef.current < 180) setStatus(ratio > 0.25 ? "Almost there. Center the object and hold steady." : "Searching for the target color...");
         }
       }
       frameRef.current = requestAnimationFrame(scan);
