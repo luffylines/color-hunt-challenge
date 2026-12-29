@@ -105,17 +105,18 @@ export default function ColorCamera({ targetName, targetHex }: Props) {
           if (ranges.some(([min, max]) => hsv.h >= min && hsv.h <= max)) matched++;
         }
         const ratio = eligible ? matched / eligible : 0;
-        if (now - lastUiUpdateRef.current >= 160) {
+        const updateUi = now - lastUiUpdateRef.current >= 160;
+        if (updateUi) {
           lastUiUpdateRef.current = now;
           setMatch(ratio);
         }
         if (ratio >= 0.62 && eligible > 80) {
           if (stableSinceRef.current === null) stableSinceRef.current = now;
-          if (now - lastUiUpdateRef.current < 180) setStatus("Great match — hold steady...");
+          if (updateUi) setStatus("Great match — hold steady...");
           if (now - stableSinceRef.current >= 1100) { capture(); return; }
         } else {
           stableSinceRef.current = null;
-          if (now - lastUiUpdateRef.current < 180) setStatus(ratio > 0.25 ? "Almost there. Center the object and hold steady." : "Searching for the target color...");
+          if (updateUi) setStatus(ratio > 0.25 ? "Almost there. Center the object and hold steady." : "Searching for the target color...");
         }
       }
       frameRef.current = requestAnimationFrame(scan);
