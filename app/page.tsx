@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import ColorCamera from "./components/ColorCamera";
 import {
   ArrowRight, Camera, ChevronLeft, Clock3, Hash, Plus, ScanEye,
   Sparkles, Target, Trophy, Users, X,
@@ -129,8 +130,9 @@ export default function Home() {
             <div className="countdown" style={{ color: seconds <= 5 ? "#ff8585" : "white" }}>00:{String(seconds).padStart(2, "0")}</div>
             <div className="progress-track"><div className="progress-fill" style={{ width: (seconds / 30 * 100) + "%" }} /></div>
             <p className="game-sub">{seconds > 0 ? "Find an object. Get your camera ready." : "Time is up. Round complete."}</p>
-            <button className="btn btn-primary" style={{ width: "100%", marginTop: 16 }} onClick={nextRound}><Camera size={17} /> {seconds > 0 ? "Camera submission — coming next" : "Preview next round"} </button>
-            <div className="notice">This is an interactive UI preview. Live multiplayer rooms, camera uploads, AI verification, and synced scoring will be connected in the next development phase.</div>
+            <ColorCamera targetName={activeColor.name} targetHex={activeColor.hex} />
+            <button className="btn btn-secondary" style={{ width: "100%", marginTop: 14 }} onClick={nextRound} disabled={seconds > 0}> <Camera size={17} /> Preview next round </button>
+            <div className="notice">Camera scanning and local color matching are active in this preview. Multiplayer rooms, cloud photo submission, AI object verification, and synced scoring are still pending.</div>
           </div>
         </section>
       )}
